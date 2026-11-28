@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>pi.vn — Vô hạn, được cá nhân hóa.</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400;1,600&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #0c120d;
+      --bg-card: #121a14;
+      --border-subtle: rgba(196, 224, 198, 0.14);
+      --text-primary: #e8efe8;
+      --text-muted: #8fa392;
+      --accent-mint: #c6e2c6;
+      --accent-mint-dark: #1d2d20;
+      --accent-gold: #e6d39a;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      max-width: 540px;
+      margin: 0 auto;
+      padding: 0 22px 60px;
+      overflow-x: hidden;
+      background: radial-gradient(circle at 50% 25%, #131d15 0%, var(--bg-dark) 70%);
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0 36px;
+    }
+
+    .logo {
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .logo-symbol {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .logo-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background-color: #d69e7c;
+      display: inline-block;
+      margin: 0 2px;
+    }
+
+    .logo-text {
+      font-size: 18px;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+    }
+
+    .top-link {
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s;
+    }
+
+    .top-link:hover {
+      color: var(--text-primary);
+    }
+
+    /* Hero Section */
+    .eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .asterisk {
+      color: var(--accent-gold);
+      font-size: 16px;
+    }
+
+    h1.hero-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 56px;
+      font-weight: 400;
+      line-height: 1.04;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+
+    h1.hero-title em {
+      font-style: italic;
+      color: #d8e6d8;
+    }
+
+    .hero-desc {
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      background-color: var(--accent-mint);
+      color: #0d160f;
+      font-size: 14px;
+      font-weight: 500;
+      padding: 16px 22px;
+      border-radius: 3px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: #d8efd8;
+      transform: translateY(-1px);
+    }
+
+    /* Interactive Orbital Pi Widget */
+    .orbit-wrapper {
+      position: relative;
+      margin: 36px auto 12px;
+      width: 100%;
+      height: 330px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .orbit-wrapper:active {
+      cursor: grabbing;
+    }
+
+    #piOrbitCanvas {
+      width: 330px;
+      height: 330px;
+      max-width: 100%;
+    }
+
+    .orbit-label-top {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.1em;
+    }
+
+    .orbit-label-side {
+      position: absolute;
+      left: -6px;
+      bottom: 42px;
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.15em;
+    }
+
+    .orbit-caption {
+      text-align: center;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--text-muted);
+      margin-bottom: 44px;
+    }
+
+    /* Section Divider */
+    .section-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 18px;
+    }
+
+    .section-tag span {
+      opacity: 0.5;
+    }
+
+    /* Experience Cards */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 4px;
+      padding: 28px 24px;
+      margin-bottom: 28px;
+      position: relative;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .card-step {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 40px;
+      font-weight: 400;
+      line-height: 1.08;
+      margin-bottom: 16px;
+    }
+
+    .card-title em {
+      font-style: italic;
+    }
+
+    .card-desc {
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    /* Card 01: Pi Signature Search */
+    .input-group {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 10px;
+      margin-bottom: 24px;
+      gap: 10px;
+    }
+
+    .input-group input {
+      flex: 1;
+      background: transparent;
+      border: none;
+      color: var(--text-primary);
+      font-size: 14px;
+      outline: none;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .input-group input::placeholder {
+      color: #5b6e5e;
+    }
+
+    .btn-icon {
+      width: 40px;
+      height: 40px;
+      background-color: var(--accent-mint-dark);
+      border: 1px solid var(--border-subtle);
+      color: var(--accent-mint);
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      transition: background-color 0.2s;
+    }
+
+    .btn-icon:hover {
+      background-color: #29402e;
+    }
+
+    .pi-window-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+    }
+
+    .pi-digits-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      color: var(--text-primary);
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 14px;
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .pi-digits-display .highlight {
+      color: var(--accent-gold);
+      background: rgba(230, 211, 154, 0.15);
+      padding: 2px 4px;
+      border-radius: 2px;
+    }
+
+    .card-footnote {
+      font-size: 12px;
+      line-height: 1.5;
+      color: #6b7f6e;
+    }
+
+    /* Card 02: Monte Carlo Simulation */
+    .target-icon {
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--border-subtle);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .target-icon::after {
+      content: '';
+      width: 18px;
+      height: 18px;
+      border: 1px solid var(--accent-mint);
+      border-radius: 50%;
+    }
+
+    .mc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    .mc-canvas-box {
+      position: relative;
+      border: 1px solid var(--border-subtle);
+      aspect-ratio: 1 / 1;
+      background: #0e150f;
+    }
+
+    .mc-canvas-box canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .mc-coord-tl {
+      position: absolute;
+      top: -18px;
+      left: 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .mc-coord-br {
+      position: absolute;
+      bottom: 4px;
+      right: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .mc-stats {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mc-stat-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+    }
+
+    .mc-estimate-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 22px;
+      color: var(--accent-mint);
+      min-height: 28px;
+    }
+
+    .mc-true-pi {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      color: #6b7f6e;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .mc-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .mc-row span:last-child {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--text-primary);
+    }
+
+    .btn-outline {
+      margin-top: 6px;
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--border-subtle);
+      color: var(--text-primary);
+      padding: 12px 14px;
+      font-size: 13px;
+      border-radius: 3px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background-color 0.2s, border-color 0.2s;
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(198, 226, 198, 0.08);
+      border-color: var(--accent-mint);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-top: 12px;
+    }
+
+    .slider-info {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 10px;
+      line-height: 1.5;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent-mint);
+      cursor: pointer;
+    }
+
+    /* Quote & Footer */
+    .quote-section {
+      padding: 36px 0 48px;
+      text-align: center;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .quote-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      line-height: 1.3;
+      margin: 12px 0 18px;
+    }
+
+    .quote-text em {
+      font-style: italic;
+      color: #d8e6d8;
+    }
+
+    .quote-tag {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+    }
+
+    footer {
+      padding-top: 24px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    footer a {
+      color: var(--text-primary);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    footer p.sub {
+      margin-top: 8px;
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 15px;
+      color: #6b7f6e;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <a href="#" class="logo">
+      <span class="logo-symbol">π</span>
+      <span class="logo-dot"></span>
+      <span class="logo-text">pi.vn</span>
+    </a>
+    <a href="#experience-1" class="top-link">BƯỚC VÀO VÔ TẬN ↗</a>
+  </header>
+
+  <!-- Hero -->
+  <section>
+    <div class="eyebrow">
+      <span class="asterisk">✳</span>
+      <span>Một biểu tượng nhỏ bé. Một vũ trụ vô tận.</span>
+    </div>
+
+    <h1 class="hero-title">
+      Vô hạn,<br>
+      <em>được cá nhân hóa.</em>
+    </h1>
+
+    <p class="hero-desc">
+      Số Pi không có chữ số cuối cùng. Sự tò mò không có câu hỏi cuối cùng. Trí thông minh bắt đầu từ đâu đó giữa hai điều đó.
+    </p>
+
+    <a href="#experience-1" class="btn-primary">
+      <span>Tìm vị trí của bạn trong π</span>
+      <span>↗</span>
+    </a>
+
+    <!-- Vòng tròn Pi chuyển động & tương tác -->
+    <div class="orbit-wrapper" id="orbitContainer" title="Chạm hoặc di chuyển chuột để tương tác với quỹ đạo π">
+      <span class="orbit-label-top">SỐ 3.14159265...</span>
+      <span class="orbit-label-side">100 / ∞</span>
+      <canvas id="piOrbitCanvas" width="330" height="330"></canvas>
+    </div>
+    <p class="orbit-caption">Một vòng tròn. Một câu chuyện bất tận.</p>
+  </section>
+
+  <!-- Trải nghiệm 01 -->
+  <div class="section-tag" id="experience-1">TRẢI NGHIỆM <span>/ 001–002</span></div>
+
+  <section class="card">
+    <div class="card-header">
+      <span class="card-step">01 / VŨ TRỤ CÁ NHÂN</span>
+      <span class="asterisk">✳</span>
+    </div>
+
+    <h2 class="card-title">Hãy tìm chữ ký <em>π</em> của bạn.</h2>
+    <p class="card-desc">
+      Mỗi suy nghĩ đều có thể dẫn bạn đến một nơi mới. Hãy nhập một cái tên, một từ, hoặc một giấc mơ nhỏ.
+    </p>
+
+    <div class="input-group">
+      <input type="text" id="signatureInput" placeholder="Một cái tên. Một từ. Một khả năng." autocomplete="off" />
+      <button class="btn-icon" id="searchPiBtn" aria-label="Tìm kiếm">↗</button>
+    </div>
+
+    <div class="pi-window-meta">
+      <span>CỬA SỔ CỦA BẠN RA VÔ CỰC</span>
+      <span id="piStatusText">π · SẴN SÀNG KHÁM PHÁ</span>
+    </div>
+
+    <div class="pi-digits-display" id="piDigitsOutput">3.141592653589793</div>
+
+    <p class="card-footnote">
+      ◇ Một cách ánh xạ vui nhộn sang các chữ số π thực. Dữ liệu bạn nhập sẽ được lưu trữ trong trình duyệt này.
+    </p>
+  </section>
+
+  <!-- Trải nghiệm 02 -->
+  <section class="card">
+    <div class="card-header">
+      <span class="card-step">02 / MỘT SỰ XẤP XỈ TUYỆT VỜI</span>
+      <div class="target-icon"></div>
+    </div>
+
+    <h2 class="card-title">Lệnh theo dõi <em>xuất hiện.</em></h2>
+    <p class="card-desc">
+      Thả ngẫu nhiên các điểm vào một hình vuông. Quan sát một hằng số cổ xưa tự hé lộ.
+    </p>
+
+    <div class="mc-grid">
+      <div class="mc-canvas-box">
+        <span class="mc-coord-tl">+1</span>
+        <canvas id="monteCarloCanvas" width="240" height="240"></canvas>
+        <span class="mc-coord-br">-1</span>
+      </div>
+
+      <div class="mc-stats">
+        <div class="mc-stat-label">π ƯỚC TÍNH</div>
+        <div class="mc-estimate-val" id="piEstimateDisplay">—</div>
+        <div class="mc-true-pi">TRUE π 3.14159265</div>
+
+        <div class="mc-row"><span>Điểm</span><span id="totalPointsDisplay">0</span></div>
+        <div class="mc-row"><span>Bên trong</span><span id="insidePointsDisplay">0</span></div>
+        <div class="mc-row"><span>Lỗi</span><span id="errorDisplay">—</span></div>
+
+        <button class="btn-outline" id="runExperimentBtn">
+          <span>Tiến hành thí nghiệm</span>
+          <span>↗</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-info">
+        ĐỘ PHỨC TẠP<br>
+        <strong id="pointTargetLabel">3.000 ĐIỂM</strong>
+      </div>
+      <input type="range" id="pointsSlider" min="500" max="10000" step="500" value="3000" />
+    </div>
+  </section>
+
+  <!-- Quote & Footer -->
+  <section class="quote-section">
+    <div style="text-align: left;"><span class="asterisk">✳</span></div>
+    <p class="quote-text">
+      Không phải mọi thứ vô hạn đều ở rất xa.<br>
+      <em>Một phần trong đó bắt đầu từ chính bạn.</em>
+    </p>
+    <div class="quote-tag">PI / ∞</div>
+  </section>
+
+  <footer>
+    <div>Được thực hiện bởi <a href="#">Johny ↗</a></div>
+    <p class="sub">Một điều phi thường đang âm thầm hình thành.</p>
+  </footer>
+
+  <script>
+    /* =========================================================
+       1. HIỆU ỨNG VÒNG TRÒN PI QUỸ ĐẠO CHUYỂN ĐỘNG & TƯƠNG TÁC
+       ========================================================= */
+    const orbitCanvas = document.getElementById('piOrbitCanvas');
+    const oCtx = orbitCanvas.getContext('2d');
+    const orbitContainer = document.getElementById('orbitContainer');
+
+    let targetOffsetX = 0;
+    let targetOffsetY = 0;
+    let currentOffsetX = 0;
+    let currentOffsetY = 0;
+    let angle = 0;
+
+    function updatePointer(clientX, clientY) {
+      const rect = orbitContainer.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      // Giới hạn độ lệch tối đa 22px để vòng tròn di chuyển mượt mà theo tay/chuột
+      targetOffsetX = Math.max(-22, Math.min(22, (clientX - centerX) * 0.18));
+      targetOffsetY = Math.max(-22, Math.min(22, (clientY - centerY) * 0.18));
+    }
+
+    orbitContainer.addEventListener('mousemove', (e) => updatePointer(e.clientX, e.clientY));
+    orbitContainer.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        updatePointer(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    orbitContainer.addEventListener('mouseleave', () => {
+      targetOffsetX = 0;
+      targetOffsetY = 0;
+    });
+    orbitContainer.addEventListener('touchend', () => {
+      targetOffsetX = 0;
+      targetOffsetY = 0;
+    });
+
+    function drawOrbit() {
+      const w = orbitCanvas.width;
+      const h = orbitCanvas.height;
+      oCtx.clearRect(0, 0, w, h);
+
+      // Làm mượt chuyển động (Easing)
+      currentOffsetX += (targetOffsetX - currentOffsetX) * 0.08;
+      currentOffsetY += (targetOffsetY - currentOffsetY) * 0.08;
+
+      const cx = w / 2 + currentOffsetX;
+      const cy = h / 2 + currentOffsetY;
+
+      // Vẽ 3 vòng quỹ đạo đồng tâm
+      const rings = [86, 114, 142];
+      rings.forEach((r, idx) => {
+        oCtx.beginPath();
+        oCtx.arc(cx, cy, r, 0, Math.PI * 2);
+        oCtx.strokeStyle = idx === 0 ? 'rgba(198, 226, 198, 0.22)' : 'rgba(198, 226, 198, 0.09)';
+        oCtx.lineWidth = 1;
+        oCtx.stroke();
+      });
+
+      // Vòng tròn lõi xanh đậm phát sáng nhẹ
+      const grad = oCtx.createRadialGradient(cx, cy, 10, cx, cy, 74);
+      grad.addColorStop(0, '#243a28');
+      grad.addColorStop(1, '#162418');
+      oCtx.beginPath();
+      oCtx.arc(cx, cy, 74, 0, Math.PI * 2);
+      oCtx.fillStyle = grad;
+      oCtx.fill();
+      oCtx.strokeStyle = 'rgba(198, 226, 198, 0.25)';
+      oCtx.stroke();
+
+      // Ký hiệu Pi ở tâm (di chuyển nhẹ ngược pha tạo chiều sâu 3D)
+      oCtx.save();
+      oCtx.fillStyle = '#e8efe8';
+      oCtx.font = '400 68px "Cormorant Garamond", Georgia, serif';
+      oCtx.textAlign = 'center';
+      oCtx.textBaseline = 'middle';
+      oCtx.fillText('π', cx + currentOffsetX * 0.25, cy + 4 + currentOffsetY * 0.25);
+      oCtx.restore();
+
+      // Các vệ tinh / hạt sáng chuyển động trên quỹ đạo
+      angle += 0.012;
+
+      // Hạt vàng quỹ đạo 2
+      const x1 = cx + Math.cos(angle) * 114;
+      const y1 = cy + Math.sin(angle) * 114;
+      oCtx.beginPath();
+      oCtx.arc(x1, y1, 3.2, 0, Math.PI * 2);
+      oCtx.fillStyle = '#e6d39a';
+      oCtx.fill();
+
+      // Hạt trắng quỹ đạo 1 (chạy ngược chiều)
+      const x2 = cx + Math.cos(-angle * 1.4 + 1.2) * 86;
+      const y2 = cy + Math.sin(-angle * 1.4 + 1.2) * 86;
+      oCtx.beginPath();
+      oCtx.arc(x2, y2, 2.5, 0, Math.PI * 2);
+      oCtx.fillStyle = '#e8efe8';
+      oCtx.fill();
+
+      // Ngôi sao nhỏ quỹ đạo ngoài cùng
+      const x3 = cx + Math.cos(angle * 0.7 + 2.5) * 142;
+      const y3 = cy + Math.sin(angle * 0.7 + 2.5) * 142;
+      oCtx.fillStyle = '#c6e2c6';
+      oCtx.font = '12px sans-serif';
+      oCtx.fillText('✦', x3 - 5, y3 + 4);
+
+      requestAnimationFrame(drawOrbit);
+    }
+    drawOrbit();
+
+    /* =========================================================
+       2. TRẢI NGHIỆM 01: TÌM CHỮ KÝ PI CÁ NHÂN
+       ========================================================= */
+    const PI_STREAM = "3.14159265358979323846264338327950288419716939937510582097494459230781640628620899862803482534211706798214808651328230664709384460955058223172535940812848111745028410270193852110555964462294895493038196442881097566593344612847564823378678316527120190914564856692346034861045432664821339360726024914127372458700660631558817488152092096282925409171536436789259036001133053054882046652138414695194151160943305727036575959195309218611738193261179310511854807446237996274956735188575272489122793818301194912";
+
+    const sigInput = document.getElementById('signatureInput');
+    const searchPiBtn = document.getElementById('searchPiBtn');
+    const piDigitsOutput = document.getElementById('piDigitsOutput');
+    const piStatusText = document.getElementById('piStatusText');
+
+    // Khôi phục dữ liệu đã lưu trong trình duyệt
+    const savedName = localStorage.getItem('pi_user_signature');
+    if (savedName) {
+      sigInput.value = savedName;
+      findPiSignature(savedName);
+    }
+
+    function findPiSignature(text) {
+      const clean = text.trim();
+      if (!clean) {
+        piDigitsOutput.textContent = "3.141592653589793";
+        piStatusText.textContent = "π · SẴN SÀNG KHÁM PHÁ";
+        return;
+      }
+
+      localStorage.setItem('pi_user_signature', clean);
+
+      // Chuyển chuỗi ký tự thành mã số 4 chữ số nhất quán
+      let hash = 0;
+      for (let i = 0; i < clean.length; i++) {
+        hash = (hash * 31 + clean.charCodeAt(i)) % 9000;
+      }
+      const code = String(1000 + hash).slice(0, 4);
+      const rawDigits = PI_STREAM.replace('.', '');
+      let idx = rawDigits.indexOf(code);
+      if (idx === -1) idx = (hash % 400) + 10;
+
+      const start = Math.max(0, idx - 5);
+      const snippet = rawDigits.slice(start, start + 16);
+      const highlightPart = snippet.slice(idx - start, idx - start + 4);
+      const before = snippet.slice(0, idx - start);
+      const after = snippet.slice(idx - start + 4);
+
+      piStatusText.textContent = `VỊ TRÍ #${idx.toLocaleString('vi-VN')} TRONG π`;
+      piDigitsOutput.innerHTML = `...${before}<span class="highlight">${highlightPart}</span>${after}...`;
+    }
+
+    searchPiBtn.addEventListener('click', () => findPiSignature(sigInput.value));
+    sigInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') findPiSignature(sigInput.value);
+    });
+
+    /* =========================================================
+       3. TRẢI NGHIỆM 02: THÍ NGHIỆM MONTE CARLO TÍNH SỐ PI
+       ========================================================= */
+    const mcCanvas = document.getElementById('monteCarloCanvas');
+    const mCtx = mcCanvas.getContext('2d');
+    const slider = document.getElementById('pointsSlider');
+    const targetLabel = document.getElementById('pointTargetLabel');
+    const runBtn = document.getElementById('runExperimentBtn');
+
+    const estDisplay = document.getElementById('piEstimateDisplay');
+    const totalDisplay = document.getElementById('totalPointsDisplay');
+    const insideDisplay = document.getElementById('insidePointsDisplay');
+    const errorDisplay = document.getElementById('errorDisplay');
+
+    let mcAnimId = null;
+
+    function drawMcGrid() {
+      const size = mcCanvas.width;
+      mCtx.clearRect(0, 0, size, size);
+
+      // Lưới mờ
+      mCtx.strokeStyle = 'rgba(198, 226, 198, 0.06)';
+      mCtx.lineWidth = 1;
+      const step = size / 4;
+      for (let i = 1; i < 4; i++) {
+        mCtx.beginPath();
+        mCtx.moveTo(i * step, 0);
+        mCtx.lineTo(i * step, size);
+        mCtx.stroke();
+
+        mCtx.beginPath();
+        mCtx.moveTo(0, i * step);
+        mCtx.lineTo(size, i * step);
+        mCtx.stroke();
+      }
+
+      // Vòng tròn nội tiếp
+      mCtx.beginPath();
+      mCtx.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2);
+      mCtx.strokeStyle = 'rgba(198, 226, 198, 0.25)';
+      mCtx.stroke();
+    }
+
+    drawMcGrid();
+
+    slider.addEventListener('input', () => {
+      const val = Number(slider.value);
+      targetLabel.textContent = `${val.toLocaleString('vi-VN')} ĐIỂM`;
+    });
+
+    runBtn.addEventListener('click', () => {
+      if (mcAnimId) cancelAnimationFrame(mcAnimId);
+      drawMcGrid();
+
+      const targetPoints = Number(slider.value);
+      const size = mcCanvas.width;
+      const radius = size / 2;
+      let total = 0;
+      let inside = 0;
+      const batchSize = Math.max(25, Math.floor(targetPoints / 60));
+
+      function stepSimulation() {
+        for (let i = 0; i < batchSize && total < targetPoints; i++) {
+          // Tọa độ ngẫu nhiên trong [-1, 1]
+          const rx = Math.random() * 2 - 1;
+          const ry = Math.random() * 2 - 1;
+          const isInside = (rx * rx + ry * ry) <= 1;
+
+          total++;
+          if (isInside) inside++;
+
+          const px = (rx + 1) * radius;
+          const py = (ry + 1) * radius;
+
+          mCtx.fillStyle = isInside ? '#c6e2c6' : 'rgba(214, 158, 124, 0.65)';
+          mCtx.fillRect(px, py, 2, 2);
+        }
+
+        const piEst = (4 * inside) / total;
+        const err = Math.abs(Math.PI - piEst);
+
+        estDisplay.textContent = piEst.toFixed(6);
+        totalDisplay.textContent = total.toLocaleString('vi-VN');
+        insideDisplay.textContent = inside.toLocaleString('vi-VN');
+        errorDisplay.textContent = err.toFixed(5);
+
+        if (total < targetPoints) {
+          mcAnimId = requestAnimationFrame(stepSimulation);
+        }
+      }
+
+      stepSimulation();
+    });
+  </script>
+</body>
+</html>
